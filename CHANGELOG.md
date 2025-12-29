@@ -9,6 +9,7 @@ _Unreleased_
 * Additional fields are partly sorted for easier lookup (thanks @deevroman).
 * Support for `manyCombo` field type (e.g. gender for toilets).
 * A new simpler style for defining element kinds for plugins.
+* Updated the local country language list (thanks @alnzrv).
 
 ## 7.1
 
