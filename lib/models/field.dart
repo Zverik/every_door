@@ -243,6 +243,7 @@ PresetField fieldFromJson(Map<String, dynamic> data,
             ? TextFieldCapitalize.no
             : TextFieldCapitalize.sentence,
         showClearButton: typ == 'colour',
+        keyboardType: typ == 'textarea' ? TextInputType.multiline : TextInputType.text,
       );
     case 'number':
     case 'roadspeed':
