@@ -38,7 +38,7 @@ class UploaderProvider {
       int dataCount = await _ref.read(osmApiProvider).uploadChanges(true);
       int noteCount = await _ref.read(notesProvider.notifier).uploadNotes();
       await uploadPluginData();
-      _ref.read(needMapUpdateProvider).trigger();
+      _ref.read(needMapUpdateProvider.notifier).trigger();
       // TODO: separate note count in the message?
       AlertController.show(
           loc.changesUploadedTitle,
@@ -51,20 +51,20 @@ class UploaderProvider {
   }
 
   Future<void> uploadPluginData() async {
-    _ref.read(apiStatusProvider.notifier).state = ApiStatus.uploadingPlugin;
+    _ref.read(apiStatusProvider.notifier).set(ApiStatus.uploadingPlugin);
     try {
       await _ref.read(eventsProvider.notifier).callUpload();
     } finally {
-      _ref.read(apiStatusProvider.notifier).state = ApiStatus.idle;
+      _ref.read(apiStatusProvider.notifier).idle();
     }
   }
 
   Future<void> downloadPluginData(LatLng location) async {
-    _ref.read(apiStatusProvider.notifier).state = ApiStatus.downloadingPlugin;
+    _ref.read(apiStatusProvider.notifier).set(ApiStatus.downloadingPlugin);
     try {
       await _ref.read(eventsProvider.notifier).callDownload(location);
     } finally {
-      _ref.read(apiStatusProvider.notifier).state = ApiStatus.idle;
+      _ref.read(apiStatusProvider.notifier).idle();
     }
   }
 
@@ -95,6 +95,6 @@ class UploaderProvider {
 
     await downloadPluginData(location);
     // updateAreaStatus();
-    _ref.read(needMapUpdateProvider).trigger();
+    _ref.read(needMapUpdateProvider.notifier).trigger();
   }
 }

@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences/util/legacy_to_async_migration_util.dart';
 
 final sharedPrefsProvider = FutureProvider<SharedPreferencesWithCache>(
-    (_) async => SharedPreferencesWithCache.create(
+    (_) async => await SharedPreferencesWithCache.create(
         cacheOptions: SharedPreferencesWithCacheOptions()));
 
 Future<void> migrateSharedPreferences() async {
