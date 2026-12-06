@@ -443,14 +443,27 @@ def import_translations(cur, path: Optional[str]):
                 if pname:
                     yield (lang, name, pname)
 
-        fields = data[lang]['presets']['fields']
-        cur.executemany(
-            "insert into field_tran (lang, field_name, label, placeholder, options) "
-            "values (?, ?, ?, ?, ?)", build_fields(lang, fields))
-        presets = data[lang]['presets']['presets']
-        cur.executemany(
-            "insert into preset_tran (lang, preset_name, name) "
-            "values (?, ?, ?)", build_presets(lang, presets))
+        if 'fields' in data[lang]['presets']:
+            fields = data[lang]['presets']['fields']
+            cur.executemany(
+                "insert into field_tran (lang, field_name, label, placeholder, options) "
+                "values (?, ?, ?, ?, ?)", build_fields(lang, fields))
+
+        if 'presets' in data[lang]['presets']:
+            presets = data[lang]['presets']['presets']
+            cur.executemany(
+                "insert into preset_tran (lang, preset_name, name) "
+                "values (?, ?, ?)", build_presets(lang, presets))
+
+        def split_terms(terms_src) -> list[str]:
+            if not terms_src:
+                return []
+            elif isinstance(terms_src, str):
+                return [normalize(s) for s in re.split(r'\W+', terms_src or '') if s]
+            elif isinstance(terms_src, list):
+                return [normalize(s) for s in terms_src if s]
+            else:
+                raise ValueError(f'Unknown terms type: {terms_src}')
 
         def build_terms(lang: str, data: dict[str, dict]) -> Iterator[tuple]:
             for name in data:
@@ -458,9 +471,9 @@ def import_translations(cur, path: Optional[str]):
                 terms_src = references.get(references.presets_name, name, data, 'terms')
                 aliases = data[name].get('aliases')
 
-                terms = [normalize(s) for s in re.split(r'\W+', terms_src or '') if s]
-                nameterms = [normalize(s) for s in re.split(r'\W+', name_src or '') if s]
-                aliasterms = [normalize(s) for s in re.split(r'\W+', aliases or '') if s]
+                terms = split_terms(terms_src)
+                nameterms = split_terms(name_src)
+                aliasterms = split_terms(aliases)
 
                 # First words have higher priority
                 tfirst = None if not terms else terms[0]
