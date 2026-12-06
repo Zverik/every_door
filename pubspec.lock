@@ -443,7 +443,7 @@ packages:
     description:
       path: "."
       ref: master
-      resolved-ref: f3d899cf2be8311efeb9e3716d61bfe11b41c5dc
+      resolved-ref: 0c0478cca8ba6a479da3dc78d9dd3b5301fc8f68
       url: "https://github.com/Zverik/flutter_compass_v2.git"
     source: git
     version: "1.0.3"
