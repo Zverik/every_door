@@ -36,7 +36,7 @@ android {
         }
     }
 
-    compileSdk 36
+    compileSdk 37
     namespace "info.zverev.ilya.every_door"
 
     compileOptions {
@@ -71,6 +71,11 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig signingConfigs.debug
         }
+    }
+
+    buildFeatures {
+        resValues true
+        buildConfig true
     }
 }
 
