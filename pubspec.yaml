@@ -25,7 +25,10 @@ dependencies:
   encrypt: ^5.0.1
   flutter_archive: ^6.0.4
   flutter_cache_manager: ^3.4.1
-  flutter_compass_v2: ^1.0.3
+  flutter_compass_v2:
+    git:
+      url: https://github.com/Zverik/flutter_compass_v2.git
+      ref: master
   flutter_dropdown_alert: ^1.0.3
   flutter_map: ^8.2.0
   flutter_map_geojson2: ^1.0.0
