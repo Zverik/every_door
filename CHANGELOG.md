@@ -1,6 +1,6 @@
 # Every Door App Change Log
 
-## 8.0
+## 7.2
 
 _Unreleased_
 
