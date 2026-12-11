@@ -35,6 +35,7 @@ const kOldAmenityDaysEditor = 3; // check_date expiration rate for the editor
 const kOldAmenityWarning = 365 * 5; // When warn about an old amenity
 const kMaxShownPresets = 14; // total number of presets for autocomplete
 const kMaxNSIPresets = 4; // how many of them can come from NSI
+const kMaxNameSuggestions = 5; // brand suggestions under the name field
 const kFollowLinks = true; // whether to open links and phones on tap
 const kShowContactSetting = true; // whether to show the "contact:" setting
 const kCapitalizeNames = false; // By default, can be overridden by OSM data
