@@ -1,11 +1,17 @@
 import 'package:country_coder/country_coder.dart';
 import 'package:every_door/constants.dart';
+import 'package:every_door/helpers/brand_tags.dart';
 import 'package:every_door/helpers/languages.dart';
+import 'package:every_door/helpers/tags/main_key.dart';
 import 'package:every_door/models/amenity.dart';
 import 'package:every_door/models/field.dart';
+import 'package:every_door/models/preset.dart';
+import 'package:every_door/providers/editor_settings.dart';
 import 'package:every_door/providers/osm_data.dart';
+import 'package:every_door/providers/presets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:every_door/generated/l10n/app_localizations.dart' show AppLocalizations;
 
@@ -37,11 +43,14 @@ class NameInputField extends ConsumerStatefulWidget {
 }
 
 class _NameInputFieldState extends ConsumerState<NameInputField> {
+  static final _logger = Logger('NameInputField');
   final _controllers = <String, TextEditingController>{};
   final _languages = <String>[];
   static final _langData = LanguageData();
   late FocusNode nameFocus;
   late bool _needFocus;
+  List<Preset> _brandSuggestions = const [];
+  int _brandQueryId = 0;
 
   @override
   void initState() {
@@ -62,6 +71,7 @@ class _NameInputFieldState extends ConsumerState<NameInputField> {
         updatedAgo < Duration(seconds: 3);
 
     nameFocus = FocusNode();
+    nameFocus.addListener(onNameFocusChange);
     if (_needFocus) {
       WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
         nameFocus.requestFocus();
@@ -88,8 +98,87 @@ class _NameInputFieldState extends ConsumerState<NameInputField> {
     for (final controller in _controllers.values) {
       controller.dispose();
     }
+    nameFocus.removeListener(onNameFocusChange);
     nameFocus.dispose();
     super.dispose();
+  }
+
+  void onNameFocusChange() {
+    if (!nameFocus.hasFocus && _brandSuggestions.isNotEmpty) {
+      setState(() {
+        _brandSuggestions = const [];
+      });
+    }
+  }
+
+  /// Looks up brands from the Name Suggestion Index that start with
+  /// the typed name and have the same type as the edited object.
+  Future<void> updateBrandSuggestions(String value) async {
+    final queryId = ++_brandQueryId;
+    List<Preset> suggestions = const [];
+
+    final tags = widget.element.getFullTags();
+    final mainKey = getMainKey(tags);
+    // Skipping lifecycle-prefixed keys like "disused:shop".
+    if (widget.field.key == 'name' &&
+        mainKey != null &&
+        !mainKey.contains(':') &&
+        value.trim().length >= 2) {
+      try {
+        suggestions = await ref.read(presetProvider).getNSIForName(
+              value,
+              mainKey: mainKey,
+              mainValue: tags[mainKey]!,
+              location: widget.element.location,
+            );
+      } on Exception catch (e) {
+        _logger.warning('Failed to query brands: $e');
+      }
+      // Do not suggest the brand that has just been chosen.
+      final wikidata = tags['brand:wikidata'];
+      if (wikidata != null) {
+        suggestions = suggestions
+            .where((p) => p.addTags['brand:wikidata'] != wikidata)
+            .toList();
+      }
+    }
+
+    // Results for an outdated query, or the field is gone.
+    if (!mounted || queryId != _brandQueryId) return;
+    if (suggestions.isEmpty && _brandSuggestions.isEmpty) return;
+    setState(() {
+      _brandSuggestions = suggestions;
+    });
+  }
+
+  void chooseBrand(Preset brand) {
+    _brandQueryId++; // Cancel pending queries.
+    setState(() {
+      _brandSuggestions = const [];
+      applyBrandTags(widget.element, brand.addTags);
+      for (final k in widget.element.getFullTags().keys) {
+        if (k.startsWith('${widget.field.key}:')) addLanguage(k);
+      }
+      updateFromTags();
+    });
+    nameFocus.unfocus();
+    addBrandWebsite(
+      widget.element,
+      preferContact: ref.read(editorSettingsProvider).preferContact,
+    );
+  }
+
+  /// Tags of a suggested brand that are not obvious from the name.
+  String? describeBrand(Preset brand) {
+    final mainKey = getMainKey(brand.addTags);
+    final extra = brand.addTags.entries
+        .where((e) =>
+            e.key != mainKey &&
+            !e.key.startsWith('name') &&
+            !e.key.startsWith('brand') &&
+            !e.key.contains('wiki'))
+        .map((e) => '${e.key}=${e.value}');
+    return extra.isEmpty ? null : extra.join(', ');
   }
 
   void addLanguage(String key) {
@@ -172,6 +261,7 @@ class _NameInputFieldState extends ConsumerState<NameInputField> {
                     widget.element[widget.field.key] =
                         value.trim().replaceAll('  ', ' ');
                   });
+                  updateBrandSuggestions(value);
                 },
               ),
             ),
@@ -182,6 +272,27 @@ class _NameInputFieldState extends ConsumerState<NameInputField> {
             ),
           ],
         ),
+        if (_brandSuggestions.isNotEmpty)
+          // Tapping a suggestion should not unfocus the name field.
+          TextFieldTapRegion(
+            child: Column(
+              children: [
+                for (final brand in _brandSuggestions)
+                  ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    leading: Icon(Icons.storefront),
+                    title: Text(brand.name, style: kFieldTextStyle),
+                    subtitle: describeBrand(brand) == null
+                        ? null
+                        : Text(describeBrand(brand)!),
+                    onTap: () {
+                      chooseBrand(brand);
+                    },
+                  ),
+              ],
+            ),
+          ),
         for (final key in _languages.where((k) => k.isNotEmpty))
           Row(
             children: [

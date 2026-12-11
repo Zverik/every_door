@@ -1,5 +1,13 @@
 # Every Door App Change Log
 
+## 7.2
+
+_Unreleased_
+
+* Brand suggestions in the name field: typing e.g. "Joe & The Juice" offers
+  a brand from the Name Suggestion Index, which fills in its tags
+  (`brand`, `brand:wikidata` etc.) and the official website from Wikidata.
+
 ## 7.1
 
 _Released on 2025-10-24_

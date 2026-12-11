@@ -107,6 +107,7 @@ class PresetProvider {
   Future<List<Preset>> getNSIAutocomplete(String query,
       {LatLng? location,
       ElementKindImpl? filter,
+      Map<String, String>? requireTags,
       int limit = kMaxNSIPresets}) async {
     // Check for the plugin presets.
     final fromPlugins = _ref
@@ -144,7 +145,31 @@ class PresetProvider {
       nsiResults = nsiResults.where((p) => filter.matchesTags(p.addTags));
     }
 
+    // Filter by exact tag values (e.g. the main tag of the edited object).
+    if (requireTags != null && requireTags.isNotEmpty) {
+      nsiResults = nsiResults.where((p) =>
+          requireTags.entries.every((e) => p.addTags[e.key] == e.value));
+    }
+
     return nsiResults.take(limit).toList();
+  }
+
+  /// Suggests brands from the Name Suggestion Index for the name field.
+  /// Only returns entries with the same main tag as the edited object,
+  /// so that choosing a brand does not change the object type.
+  Future<List<Preset>> getNSIForName(String name,
+      {required String mainKey,
+      required String mainValue,
+      LatLng? location,
+      int limit = kMaxNameSuggestions}) async {
+    if (name.trim().length < 2) return const [];
+    if (!ready) await _waitUntilReady();
+    return getNSIAutocomplete(
+      name.trim(),
+      location: location,
+      requireTags: {mainKey: mainValue},
+      limit: limit,
+    );
   }
 
   Future<List<Preset>> fillNSIPresetNames(List<Preset> suggested,
