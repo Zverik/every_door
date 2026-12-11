@@ -14,6 +14,7 @@ class LanguagePage extends ConsumerWidget {
     Locale('bg'): 'Български език',
     Locale('ca'): 'Català',
     Locale('cs'): 'Čeština',
+    Locale('cy'): 'Cymraeg',
     Locale('da'): 'Dansk',
     Locale('de'): 'Deutsch',
     Locale('el'): 'Ελληνικά',

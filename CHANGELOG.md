@@ -7,6 +7,12 @@ _Unreleased_
 * Brand suggestions in the name field: typing e.g. "Joe & The Juice" offers
   a brand from the Name Suggestion Index, which fills in its tags
   (`brand`, `brand:wikidata` etc.) and the official website from Wikidata.
+* Added line wrapping for the type chooser.
+* When an address/floor filter is active, newly created amenities use its values.
+* Additional fields are partly sorted for easier lookup (thanks @deevroman).
+* Support for `manyCombo` field type (e.g. gender for toilets).
+* A new simpler style for defining element kinds for plugins.
+* Updated the local country language list (thanks @alnzrv).
 
 ## 7.1
 
