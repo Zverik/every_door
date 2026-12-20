@@ -1,0 +1,4 @@
+* Läge för handritade anteckningar.
+* Veckodagar på lokalt språk.
+* Förslag på våningstaggar.
+* Uppdaterade förinställningar och kartbilder.

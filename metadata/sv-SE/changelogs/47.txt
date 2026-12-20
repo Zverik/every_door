@@ -1,0 +1,4 @@
+* Uppdaterade förinställningar och bildlager.
+* Grekiska och indonesiska översättningar.
+* Skalstock i kartväljaren.
+* Lade till vattenvägar i mikrokarteringen.

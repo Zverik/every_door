@@ -1,0 +1,4 @@
+* Vektorplattor överallt.
+* Hämta data och kartbilder för arbete utan nätanslutning.
+* Lade till en kompassknapp.
+* Förinställningar har nu ikoner.
