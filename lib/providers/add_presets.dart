@@ -22,6 +22,7 @@ typedef FieldBuilder = PresetField Function(Map<String, dynamic> data);
 
 class PluginPresetsProvider {
   static final _logger = Logger('PluginPresetsProvider');
+  static final _wordSeparator = RegExp(r'[^\p{L}\p{M}\p{N}_]+', unicode: true);
   final Ref _ref;
 
   final Map<String, PluginPreset> _presets = {};
@@ -110,18 +111,13 @@ class PluginPresetsProvider {
     );
     if (!fromNSI) _presetTags[id] = tags;
 
-    // Prepare terms for autocomplete.
-    final terms = <String>{};
-    final nonSpace = RegExp(r'\W+');
-    terms.addAll(name.split(nonSpace).map((s) => normalizeString(s)));
-    final Iterable<String>? presetTerms =
-        (data['terms'] as List<dynamic>?)?.whereType<String>();
-    terms.addAll(name.split(nonSpace).map((s) => normalizeString(s)));
-    if (presetTerms != null) {
-      terms.addAll(terms.map((s) => normalizeString(s)));
-    }
+    // Use the same normalization as the query, keeping non-Latin words.
+    final terms = {
+      for (final text in [name, ...?(data['terms'] as List?)?.whereType<String>()])
+        for (final word in normalizeString(text).split(_wordSeparator))
+          if (word.isNotEmpty) word,
+    };
     _terms.insertAll(terms.map((t) => MapEntry(t, id)).toList());
-    // TODO?
   }
 
   void removePreset(String key, Plugin plugin) {
@@ -215,6 +211,15 @@ class PluginPresetsProvider {
       }
     }
     return best?.withLocale(locale);
+  }
+
+  /// A bundled translation or alias can match even when the plugin name did not.
+  Preset resolveSearchResult(Preset bundled, Locale? locale,
+      {required bool isArea}) {
+    final plugin = _presets[bundled.id];
+    if (plugin == null || plugin.type != PresetType.normal ||
+        (isArea && !plugin.onArea)) return bundled;
+    return plugin.withLocale(locale);
   }
 
   Map<String, Preset> getById(List<String> ids, Locale? locale) {
