@@ -177,9 +177,9 @@ class PresetProvider {
     if (terms.isEmpty) return [];
 
     // Query the plugin presets.
-    final fromPlugins = _ref
-        .read(pluginPresetsProvider)
-        .getAutocomplete(terms: terms, nsi: false, locale: locale);
+    final plugins = _ref.read(pluginPresetsProvider);
+    final fromPlugins = plugins.getAutocomplete(
+        terms: terms, isArea: isArea, locale: locale);
 
     // Do the big database query.
     if (!ready) await _waitUntilReady();
@@ -225,7 +225,7 @@ class PresetProvider {
           continue;
       }
 
-      presets.add(preset);
+      presets.add(plugins.resolveSearchResult(preset, locale, isArea: isArea));
       if (presets.length >= limit) break;
     }
     return presets;
