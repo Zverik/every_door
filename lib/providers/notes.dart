@@ -68,6 +68,16 @@ class NotesProvider extends Notifier<int> {
 
   late final UndoStack<BaseNote> undoStack;
 
+  Future<void> _lastChange = Future.value();
+
+  /// Runs note changes one at a time, in the order they were requested. Saving
+  /// takes a while when the database is busy, and an undo must not overtake it.
+  Future<T> _inOrder<T>(Future<T> Function() change) {
+    final result = _lastChange.then((_) => change());
+    _lastChange = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
   @override
   int build() {
     undoStack = UndoStack<BaseNote>(
@@ -80,10 +90,10 @@ class NotesProvider extends Notifier<int> {
           // just remove the flag
           note.isDeleted = false;
         }
-        saveNote(note, addUndo: false, notify: false);
+        return _saveNote(note, addUndo: false, notify: false);
       },
       doDelete: (note) {
-        deleteNote(note, addUndo: false, notify: false);
+        return _deleteNote(note, addUndo: false, notify: false);
       },
     );
 
@@ -465,7 +475,7 @@ class NotesProvider extends Notifier<int> {
         }
         final newNote = _parseNoteXML(resp.body);
         if (newNote != null) await saveNote(newNote, notify: false);
-        deleteNote(note, notify: false, fromDB: true);
+        await deleteNote(note, notify: false, fromDB: true);
       } else {
         for (final comment in note.comments) {
           if (comment.isNew) {
@@ -493,12 +503,17 @@ class NotesProvider extends Notifier<int> {
               .severe('Error uploading note: ${resp.statusCode} ${resp.body}');
           continue;
         }
-        deleteNote(note, notify: false, fromDB: true);
+        await deleteNote(note, notify: false, fromDB: true);
       }
     }
   }
 
   Future<void> saveNote(BaseNote note,
+          {bool notify = true, bool addUndo = true, int? newId}) =>
+      _inOrder(() =>
+          _saveNote(note, notify: notify, addUndo: addUndo, newId: newId));
+
+  Future<void> _saveNote(BaseNote note,
       {bool notify = true, bool addUndo = true, int? newId}) async {
     _logger.info('Saving $note');
     final database = await ref.read(databaseProvider).database;
@@ -526,22 +541,31 @@ class NotesProvider extends Notifier<int> {
     if (notify) _checkHaveChangesAndNotify();
   }
 
-  Future<void> deleteDrawings(Iterable<MapDrawing> notes) async {
-    _logger.info('Deleting ${notes.length} drawings.');
-    for (final note in notes)
-      await deleteNote(note, notify: false, addUndo: false);
-    undoStack.add(notes, true);
-    _checkHaveChangesAndNotify();
+  Future<void> deleteDrawings(Iterable<MapDrawing> notes) {
+    // Read the list now, the source may change while we wait.
+    final drawings = notes.toList();
+    return _inOrder(() async {
+      _logger.info('Deleting ${drawings.length} drawings.');
+      for (final note in drawings)
+        await _deleteNote(note, notify: false, addUndo: false);
+      undoStack.add(drawings, true);
+      _checkHaveChangesAndNotify();
+    });
   }
 
   Future<void> deleteNote(BaseNote note,
+          {bool notify = true, bool addUndo = true, bool fromDB = false}) =>
+      _inOrder(() =>
+          _deleteNote(note, notify: notify, addUndo: addUndo, fromDB: fromDB));
+
+  Future<void> _deleteNote(BaseNote note,
       {bool notify = true, bool addUndo = true, bool fromDB = false}) async {
     final database = await ref.read(databaseProvider).database;
     if (!note.isNew && !fromDB) {
       // Do not delete, instead mark as deleted.
       note.isDeleted = true;
       // Also comment changes should be saved here.
-      await saveNote(note, addUndo: false, notify: false);
+      await _saveNote(note, addUndo: false, notify: false);
     } else {
       await database.delete(
         BaseNote.kTableName,
@@ -552,6 +576,12 @@ class NotesProvider extends Notifier<int> {
     if (addUndo) undoStack.add([note], true);
     if (notify) _checkHaveChangesAndNotify();
   }
+
+  /// Reverts the last change in the draw mode.
+  Future<void> undo() => _inOrder(() async {
+        await undoStack.undoChange();
+        await _checkHaveChangesAndNotify();
+      });
 
   // Useful for undoing notes.
   Future<MapDrawing?> getLastNewDrawing() async {
@@ -665,9 +695,9 @@ class UndoStack<T> {
 
   Future<void> _restoreOneChange(T note, bool deleted) async {
     if (deleted) {
-      doUpsert(note);
+      await doUpsert(note);
     } else {
-      doDelete(note);
+      await doDelete(note);
     }
   }
 

@@ -333,7 +333,7 @@ class _NotesPaneState extends ConsumerState<NotesPane> {
                     alignment:
                         leftHand ? Alignment.bottomRight : Alignment.bottomLeft,
                     onTap: () {
-                      ref.read(notesProvider.notifier).undoStack.undoChange();
+                      ref.read(notesProvider.notifier).undo();
                     },
                   ),
               ],
