@@ -1309,5 +1309,13 @@
   "mapStraight": "北向きに戻す",
   "@mapStraight": {
     "description": "Tooltip for the button showing the rotation to rotate it back to 'north up'."
+  },
+  "settingsCachesClearRaster": "ラスタータイルのキャッシュをクリア",
+  "@settingsCachesClearRaster": {
+    "description": "Settings data management entry for clearing all cached raster tiles."
+  },
+  "settingsCachesClearRenderedVector": "レンダー済みベクタータイルをクリア",
+  "@settingsCachesClearRenderedVector": {
+    "description": "Settings data management entry for clearing all vector tiles that have been rendered on the device, not downloaded."
   }
 }
