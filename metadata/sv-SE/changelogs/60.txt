@@ -1,0 +1,3 @@
+* Föreslår populära taggar utan matchande förinställningar.
+* Lagrar förinställningsikoner i cache.
+* Förbättrad adressredigering.

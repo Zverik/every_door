@@ -1,0 +1,4 @@
+* Stöd för insticksmoduler!
+* Markörer på kartan blir gröna för bekräftade platser.
+* Rätt ordning på veckodagar för USA och Israel.
+* Visar kompassriktning.

@@ -1,0 +1,3 @@
+* Lade till cykelhinder och julrelaterade objekt.
+* Stöd för länkar med "geo:".
+* Ny adaptiv ikon.

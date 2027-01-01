@@ -1,0 +1,3 @@
+* Uppdaterade förinställningar och kartbilder.
+* Rättade problem med förlorade anteckningar och dubbla platser.
+* Lade till kvartersnummer för Japan.

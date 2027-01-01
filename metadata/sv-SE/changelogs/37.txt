@@ -1,0 +1,4 @@
+* Förhoppningsvis rättade GPS-problem.
+* Uppdaterade Bing-nyckeln för kartbilder och tog bort Maxar.
+* Nya inställningar för kortbetalning.
+* Smartare användning av versaler i namn.

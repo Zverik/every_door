@@ -1,0 +1,4 @@
+* Hashtaggar för ändringsuppsättningar.
+* Bekräftelseintervallet har ökats till 2 månader.
+* Namnfältet får fokus när en ny kartpunkt skapas.
+* Varningar för platser som har taggen `fixme` eller är för gamla.

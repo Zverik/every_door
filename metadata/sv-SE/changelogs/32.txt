@@ -1,0 +1,4 @@
+* Du kan zooma ut maximalt.
+* Zoomnivåer bevaras mellan lägen.
+* Riktningsredigerare för bänkar och kameror.
+* Stabilare färger i mikrokarteringsläget.

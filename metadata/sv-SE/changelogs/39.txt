@@ -1,0 +1,3 @@
+* Rättade versaler i beskrivningar.
+* Rättade så att gula varningar för platser visas.
+* Rättade markering av en butik på en byggnad som nedlagd.

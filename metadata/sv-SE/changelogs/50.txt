@@ -1,0 +1,4 @@
+* Rättade konflikter och zoomnivåer.
+* Rättade redigering vid extrema latituder.
+* Lade till bildlager för fastighetskartor.
+* Översättningar till hebreiska och tamil.

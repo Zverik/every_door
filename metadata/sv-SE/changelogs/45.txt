@@ -1,0 +1,4 @@
+* Visar den senast gångna sträckan.
+* Ritning med GeoScribbles är låst som standard.
+* QR-kodsläsare för webbplatsfältet.
+* Positionen uppdateras nu en gång i sekunden.
